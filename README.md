@@ -9,6 +9,26 @@ detected. (It lives in the `vulnerable_target/` folder.)
 > into SQL (no parameterisation). Run it ONLY on localhost, for authorised
 > testing / learning. Never deploy it.
 
+## Quick start
+```powershell
+# clone (folder is named vulnerable_target so the SQLSlayer tests find it)
+git clone https://github.com/avartraj/vulnshop-SQli.git vulnerable_target
+cd vulnerable_target
+
+# install the one dependency (Python 3.10+)
+pip install -r requirements.txt
+
+# run it — auto-creates & seeds the SQLite DB, serves on http://127.0.0.1:5050
+python app.py
+```
+Health check: `GET http://127.0.0.1:5050/health` → `{"status":"healthy"}`. Ctrl+C to stop.
+
+Then scan it with the **SQLSlayer** tool (separate repo —
+https://github.com/avartraj/SQLslayer):
+```powershell
+python ../SQLslayer/ssqli_agent/main.py --url "http://127.0.0.1:5050/api/users?id=1"
+```
+
 ## What it is
 - `app.py` — the Flask API (11 routes, each demonstrating a SQLi category)
 - `db.py`  — creates `vulnerable_app.db` (SQLite) and seeds mock users, products,
@@ -16,15 +36,6 @@ detected. (It lives in the `vulnerable_target/` folder.)
 
 The database is seeded with juicy data a scanner/attacker would target — an
 `admin` user with a password, and a `secrets` table (`api_key`, `db_root_pw`).
-
-## How to run
-```powershell
-# from the repo root
-python vulnerable_target\app.py
-# → starts on http://127.0.0.1:5050  (creates/seeds the DB automatically)
-```
-Health check: `GET http://127.0.0.1:5050/health` → `{"status":"healthy"}`.
-Stop it with Ctrl+C.
 
 ## Endpoints & the SQLi class each one demonstrates
 | # | Endpoint | Method | Param(s) | SQLi category |
@@ -56,8 +67,9 @@ curl "http://127.0.0.1:5050/api/categories?cat='"
 ```
 
 ## Scan it with SQLSlayer
+The scanner lives in its own repo — https://github.com/avartraj/SQLslayer.
+Clone it alongside this one and point it at the running app:
 ```powershell
-python ..\ssqli_agent\main.py --url "http://127.0.0.1:5050/api/users?id=1"
-# or the full demo suite (auto-starts/stops this app):
-python ..\tests\test_runner.py
+git clone https://github.com/avartraj/SQLslayer.git
+python SQLslayer/ssqli_agent/main.py --url "http://127.0.0.1:5050/api/users?id=1"
 ```
