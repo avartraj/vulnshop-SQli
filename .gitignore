@@ -1,0 +1,9 @@
+# Seeded SQLite DB — re-created/seeded automatically on every app start
+*.db
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
